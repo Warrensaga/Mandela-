@@ -1,5 +1,5 @@
-import { motion, useReducedMotion } from 'framer-motion';
-import { Children, type ReactNode } from 'react';
+import { motion, useReducedMotion, type MotionStyle } from 'framer-motion';
+import { Children, type CSSProperties, type ReactNode } from 'react';
 
 type RevealTag = 'div' | 'section' | 'li' | 'aside' | 'header';
 
@@ -9,6 +9,8 @@ interface RevealProps {
   className?: string;
   as?: RevealTag;
   id?: string;
+  /** Plain style values, such as a CSS variable a grid class reads. */
+  style?: CSSProperties;
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -20,13 +22,14 @@ const EASE = [0.22, 1, 0.36, 1] as const;
  * Reduced motion: the StorefrontLayout's MotionConfig drops the slide, and
  * this skips the fade too.
  */
-export function Reveal({ children, delay = 0, className, as = 'div', id }: RevealProps) {
+export function Reveal({ children, delay = 0, className, as = 'div', id, style }: RevealProps) {
   const reduce = useReducedMotion();
   const Component = motion[as];
   return (
     <Component
       id={id}
       className={className}
+      style={style as MotionStyle | undefined}
       initial={reduce ? { opacity: 1 } : { opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -60px 0px' }}

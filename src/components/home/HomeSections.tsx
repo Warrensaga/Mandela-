@@ -1,12 +1,10 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { CategoryNode, ProductSummary } from '../../lib/api';
-import { isAvailable } from '../../lib/catalog/filters';
 import { formatKES } from '../../lib/format';
 import { whatsappLink } from '../../lib/whatsapp';
 import { useSite } from '../../state/site';
 import { SocialLinks } from '../layout/SocialLinks';
-import { percentOff, ProductCard } from '../product/ProductCard';
 import { ProductGrid } from '../product/ProductGrid';
 import { ButtonAnchor, ButtonLink } from '../ui/Button';
 import { Icon, WhatsAppIcon, type IconName } from '../ui/Icon';
@@ -87,8 +85,16 @@ export function ShopByCategory() {
                 <Skeleton className="aspect-[4/3] h-full w-full rounded-none" />
               </li>
             ))}
+          {/* On desktop the lead tile spans as many rows as the other tiles fill
+              (two per row), so any number of categories leaves no gaps. */}
           {categories.map((cat, i) => (
-            <Reveal as="li" key={cat.id} delay={(i % 3) * 0.05} className={i === 0 ? 'col-span-2 lg:col-span-1 lg:row-span-3' : ''}>
+            <Reveal
+              as="li"
+              key={cat.id}
+              delay={(i % 3) * 0.05}
+              className={i === 0 ? 'col-span-2 lg:col-span-1 lg:row-span-(--lead-rows)' : ''}
+              style={i === 0 ? ({ '--lead-rows': Math.max(1, Math.ceil((categories.length - 1) / 2)) } as CSSProperties) : undefined}
+            >
               <CategoryTile cat={cat} fill={i === 0} />
             </Reveal>
           ))}
@@ -156,37 +162,6 @@ export function ProductShelf({
       <div className="container-page">
         <SectionHeading id={id} title={title} intro={intro} link={link} />
         <div className="mt-8">{loading ? <GridSkeleton count={4} /> : <ProductGrid products={products} />}</div>
-      </div>
-    </section>
-  );
-}
-
-/**
- * Pieces with an admin-entered compare-at price, on a navy band.
- * Hidden when nothing is on offer. No countdowns or invented urgency.
- */
-export function OffersFeature({ products }: { products: ProductSummary[] }) {
-  const deals = products
-    .filter((p) => isAvailable(p) && percentOff(p.compareAtPrice, p.minPrice))
-    .sort((a, b) => (percentOff(b.compareAtPrice, b.minPrice) ?? 0) - (percentOff(a.compareAtPrice, a.minPrice) ?? 0))
-    .slice(0, 4);
-  if (!deals.length) return null;
-  return (
-    <section aria-labelledby="offers-heading" className="theme-dark section-y">
-      <div className="container-page">
-        <SectionHeading
-          id="offers-heading"
-          title="On offer now"
-          intro="Reduced prices on selected pieces, with the original price shown."
-          link={{ to: '/shop?offers=1', label: 'All offers' }}
-        />
-        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
-          {deals.map((p, i) => (
-            <Reveal as="li" key={p.id} delay={i * 0.05}>
-              <ProductCard product={p} />
-            </Reveal>
-          ))}
-        </ul>
       </div>
     </section>
   );

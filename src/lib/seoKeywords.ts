@@ -165,6 +165,16 @@ export const CATEGORY_KEYWORDS: Record<string, CategoryKeywords> = {
     lead: 'Sun loungers and outdoor loungers in Kenya for gardens and poolsides',
     related: ['sun loungers kenya', 'outdoor loungers kenya'],
   },
+  kids: {
+    title: 'Kids Furniture in Kenya: Beds, Bunk Beds & Desks',
+    lead: "Kids furniture in Kenya: children's beds, bunk beds, study desks and storage",
+    related: ['kids furniture kenya', 'bunk beds kenya', 'kids beds nairobi'],
+  },
+  'restaurants-and-hotels': {
+    title: 'Restaurant & Hotel Furniture in Kenya',
+    lead: 'Restaurant and hotel furniture in Kenya: dining tables, chairs, bar stools, lobby seating and guest-room furniture',
+    related: ['restaurant furniture kenya', 'hotel furniture kenya', 'cafe chairs nairobi'],
+  },
   'home-decor': {
     title: 'Home Decor in Kenya: Rugs, Mirrors & Lighting',
     lead: 'Home decor in Kenya: rugs, mirrors, lighting and wall art',
