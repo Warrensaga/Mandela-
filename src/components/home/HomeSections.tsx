@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { CategoryNode, ProductSummary } from '../../lib/api';
 import { formatKES } from '../../lib/format';
@@ -85,8 +85,16 @@ export function ShopByCategory() {
                 <Skeleton className="aspect-[4/3] h-full w-full rounded-none" />
               </li>
             ))}
+          {/* On desktop the lead tile spans as many rows as the other tiles fill
+              (two per row), so any number of categories leaves no gaps. */}
           {categories.map((cat, i) => (
-            <Reveal as="li" key={cat.id} delay={(i % 3) * 0.05} className={i === 0 ? 'col-span-2 lg:col-span-1 lg:row-span-3' : ''}>
+            <Reveal
+              as="li"
+              key={cat.id}
+              delay={(i % 3) * 0.05}
+              className={i === 0 ? 'col-span-2 lg:col-span-1 lg:row-span-(--lead-rows)' : ''}
+              style={i === 0 ? ({ '--lead-rows': Math.max(1, Math.ceil((categories.length - 1) / 2)) } as CSSProperties) : undefined}
+            >
               <CategoryTile cat={cat} fill={i === 0} />
             </Reveal>
           ))}
