@@ -39,7 +39,9 @@ const env = loadEnvFiles();
 function resolveSiteUrl() {
   const candidates = [
     env.VITE_SITE_URL,
-    env.VERCEL_ENV === 'production' && env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : '',
+    // Preview builds use the production domain too, so their static pages can be
+    // checked before merging; their canonical links then point at the live site.
+    env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : '',
   ];
   for (const c of candidates) {
     const v = (c || '').trim().replace(/\/+$/, '');

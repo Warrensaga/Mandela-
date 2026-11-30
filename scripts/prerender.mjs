@@ -3,7 +3,8 @@
 // The storefront is a single-page app: without this, a crawler that does not
 // run JavaScript (Bing's first pass, AI search tools, link previews) sees an
 // empty <div id="root">. For each public route this writes dist/<route>.html
-// (served by Vercel's cleanUrls) with:
+// (served by Vercel's cleanUrls; other routes are rewritten to /app, the
+// shell, which with cleanUrls must be named without ".html") with:
 //   - the page's own <title>, description, canonical, Open Graph and JSON-LD
 //     (marked data-default: the app replaces them on start-up), and
 //   - the page's text content (H1, intro, prices, specs, links) inside #root.
