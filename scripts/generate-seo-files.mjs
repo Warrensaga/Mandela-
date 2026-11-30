@@ -17,6 +17,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { prerender } from './prerender.mjs';
 
 const DIST = resolve('dist');
 
@@ -137,7 +138,12 @@ async function main() {
   // Default social preview tags in index.html (WhatsApp and Facebook link
   // previews do not run JavaScript) need absolute URLs.
   const indexPath = resolve(DIST, 'index.html');
-  writeFileSync(indexPath, readFileSync(indexPath, 'utf8').replaceAll('__SITE_URL__', site ?? ''));
+  const template = readFileSync(indexPath, 'utf8').replaceAll('__SITE_URL__', site ?? '');
+  writeFileSync(indexPath, template);
+  // The plain app shell (site-wide defaults, no canonical) that Vercel serves
+  // for routes without a static page: cart, checkout, admin, and products
+  // added since the last deploy. index.html becomes the static home page below.
+  writeFileSync(resolve(DIST, 'app.html'), template);
 
   if (!site) {
     writeFileSync(resolve(DIST, 'robots.txt'), robots(null));
@@ -222,6 +228,37 @@ async function main() {
   writeFileSync(resolve(DIST, 'sitemap.xml'), urlset(all, true));
   writeFileSync(resolve(DIST, 'robots.txt'), robots(site));
   console.log(`[seo] ${site}: sitemap.xml lists ${all.length} pages (${pages.length} main, ${cats.length} categories, ${prods.length} products, ${projs.length} projects); robots.txt written.`);
+
+  // Static HTML for every public page. A failure here leaves the plain app
+  // shell in place (the site still works), so it never breaks a deploy.
+  try {
+    const [settingsRows, fullCategories, fullProducts, fullVariants, options, zones, fullImages, fullProjects] = await Promise.all([
+      fetchTable('settings?select=key,value'),
+      fetchTable('categories?select=id,parent_id,name,slug,description,image_url&is_active=eq.true&order=sort_order'),
+      fetchTable(
+        'products?select=id,name,slug,description,category_id,price,compare_at_price,sku,has_variants,stock_quantity,is_featured,dimensions,materials,colour,lead_time_days,is_made_to_order,free_delivery,created_at&is_active=eq.true&order=created_at.desc',
+      ),
+      fetchTable('product_variants?select=product_id,sku,option_values,price,compare_at_price,stock_quantity&order=sort_order'),
+      fetchTable('product_options?select=product_id,name,values&order=sort_order'),
+      fetchTable('delivery_zones?select=name,fee,estimated_days_min,estimated_days_max&is_active=eq.true&order=sort_order'),
+      fetchTable('product_images?select=product_id,url,alt_text&order=sort_order'),
+      fetchTable('projects?select=slug,title,summary,cover_image_url,gallery&is_published=eq.true&order=sort_order').catch(() => []),
+    ]);
+    const settings = Object.fromEntries(settingsRows.map((r) => [r.key, r.value]));
+    const readJson = (f) => JSON.parse(readFileSync(resolve(DIST, f), 'utf8'));
+    const written = prerender({
+      dist: DIST,
+      site,
+      template,
+      pageKeywords: readJson('seo-pages.json'),
+      categoryKeywords: readJson('seo-categories.json'),
+      data: { settings, categories: fullCategories, products: fullProducts, variants: fullVariants, options, images: fullImages, zones, projects: fullProjects },
+    });
+    console.log(`[seo] static HTML written for ${written} pages.`);
+  } catch (err) {
+    writeFileSync(indexPath, template);
+    console.warn(`[seo] static pages skipped (${err.message}); the app shell serves every page.`);
+  }
 }
 
 main().catch((err) => {

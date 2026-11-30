@@ -17,6 +17,21 @@ export function absUrl(pathOrUrl: string): string {
   return `${siteUrl()}${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`;
 }
 
+const kshText = (n: number) => `KSh ${new Intl.NumberFormat('en-KE', { maximumFractionDigits: 0 }).format(n)}`;
+
+/**
+ * Page titles. The same patterns are used by the static pages
+ * (scripts/prerender.mjs) and the link-preview middleware: keep them in step.
+ */
+export function productTitle(name: string, min: number, max: number): string {
+  const price = min > 0 ? ` – ${max > min ? 'from ' : ''}${kshText(min)}` : '';
+  return `${name}${price} | Mandela Heritage Furniture Nairobi`;
+}
+
+export function categoryTitle(name: string): string {
+  return `${name} in Nairobi, Kenya – Prices & Delivery | Mandela Heritage Furniture`;
+}
+
 export interface Crumb {
   name: string;
   path: string;

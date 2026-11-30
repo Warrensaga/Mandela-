@@ -42,7 +42,7 @@ export default function HomePage() {
         description={PAGE_KEYWORDS.home.description}
         jsonLd={[storeLd(settings), websiteLd(settings)]}
       />
-      <h1 className="sr-only">{settings.storeName}: furniture shop in Nairobi, Kenya</h1>
+      <h1 className="sr-only">Furniture Shop in Nairobi – Sofas, Beds, Dining Sets &amp; Custom Furniture</h1>
 
       {slides.loading && !slides.data ? <HeroSkeleton /> : <HeroCarousel slides={slides.data ?? []} />}
       <BenefitStrip />

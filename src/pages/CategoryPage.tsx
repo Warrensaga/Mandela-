@@ -6,6 +6,7 @@ import { Skeleton } from '../components/ui/Skeleton';
 import { CategoryIntro } from '../components/shop/CategoryIntro';
 import { useAsync } from '../hooks/useAsync';
 import { fetchCatalog } from '../lib/api';
+import { categoryTitle } from '../lib/seo';
 import { categoryDescription, categoryKeywords, priceFacts } from '../lib/seoKeywords';
 import type { CategoryNode } from '../lib/api';
 import { useSite } from '../state/site';
@@ -54,7 +55,7 @@ export default function CategoryPage() {
   return (
     <div>
       <Seo
-        title={kw.title}
+        absoluteTitle={categoryTitle(category.name)}
         description={categoryDescription(kw, facts)}
         image={category.imageUrl}
         path={`/category/${category.slug}`}

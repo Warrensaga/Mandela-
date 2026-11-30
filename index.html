@@ -41,9 +41,15 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Fallback for visitors without JavaScript. The build replaces it with the
+         live categories and contact details (scripts/prerender.mjs). -->
     <noscript>
-      Mandela Heritage Furniture: quality sofas, beds, dining sets and custom furniture, crafted in Nairobi and delivered across Kenya.
-      Please enable JavaScript to shop online, or contact us on WhatsApp.
+      <div style="max-width:720px;margin:40px auto;padding:0 16px;font-family:system-ui,sans-serif;line-height:1.6;color:#0f1d3a">
+        <p style="font-size:1.4em;font-weight:700">Furniture Shop in Nairobi – Sofas, Beds, Dining Sets &amp; Custom Furniture</p>
+        <p>Mandela Heritage Furniture makes and sells furniture for Kenyan homes and offices, with prices online and delivery across Kenya. This site needs JavaScript to shop online; you can also order on WhatsApp.</p>
+        <p><a href="/categories">Furniture categories</a> · <a href="/contact">Contact and opening hours</a></p>
+        <p><strong>Mandela Heritage Furniture</strong>, Eastern Bypass, Nairobi, Kenya · +254 701 333 358 · <a href="https://wa.me/254701333358">WhatsApp</a></p>
+      </div>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

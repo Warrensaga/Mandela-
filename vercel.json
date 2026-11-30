@@ -1,31 +1,79 @@
 {
+  "cleanUrls": true,
   "redirects": [
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "www.mandelaheritagefurnitures.co.ke" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.mandelaheritagefurnitures.co.ke"
+        }
+      ],
       "destination": "https://mandelaheritagefurnitures.co.ke/",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.mandelaheritagefurnitures.co.ke"
+        }
+      ],
+      "destination": "https://mandelaheritagefurnitures.co.ke/:path*",
+      "statusCode": 301
     },
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "mandelafurn.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "mandelafurn.vercel.app"
+        }
+      ],
       "destination": "https://mandelaheritagefurnitures.co.ke/",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "www.mandelaheritagefurnitures.co.ke" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "mandelafurn.vercel.app"
+        }
+      ],
       "destination": "https://mandelaheritagefurnitures.co.ke/:path*",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "mandela-heritage-designs.vercel.app"
+        }
+      ],
+      "destination": "https://mandelaheritagefurnitures.co.ke/",
+      "statusCode": 301
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "mandelafurn.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "mandela-heritage-designs.vercel.app"
+        }
+      ],
       "destination": "https://mandelaheritagefurnitures.co.ke/:path*",
-      "permanent": true
+      "statusCode": 301
     }
   ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/app.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -34,24 +82,53 @@
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" },
-        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+        }
       ]
     },
     {
       "source": "/admin(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-        { "key": "Cache-Control", "value": "no-store" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
       ]
     },
     {
       "source": "/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ]
 }

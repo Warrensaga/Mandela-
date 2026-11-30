@@ -70,8 +70,9 @@ async function productMeta(slug: string, store: string): Promise<Meta | null> {
   const max = Number(p.max_price ?? min);
   const price = min > 0 ? (max > min ? `From ${kes(min)}` : kes(min)) : '';
   const text = `${p.name} price in Kenya${price ? `: ${price.toLowerCase().startsWith('from') ? price.replace('From', 'from') : price}` : ''}, delivered across Kenya. ${details[0]?.description ?? ''}`;
-  // Same title pattern as the site: "<product> Price in Kenya" (how Kenyans search).
-  return { title: `${p.name} Price in Kenya | Mandela Heritage`, description: clip(text), image: p.primary_image_url, type: 'product', price: min > 0 ? min : undefined };
+  // Same title pattern as the site (src/lib/seo.ts productTitle).
+  const titlePrice = min > 0 ? ` – ${max > min ? 'from ' : ''}${kes(min).replace('KES', 'KSh')}` : '';
+  return { title: `${p.name}${titlePrice} | Mandela Heritage Furniture Nairobi`, description: clip(text), image: p.primary_image_url, type: 'product', price: min > 0 ? min : undefined };
 }
 
 type KeywordMap = Record<string, { title: string; lead: string }>;
@@ -97,7 +98,8 @@ async function categoryMeta(slug: string, store: string, origin: string): Promis
   // Same keyword titles and lead sentences as the category pages.
   const kw = (await keywords)[slug] ?? { title: `${c.name} in Kenya & Prices`, lead: `${c.name} in Kenya with prices online` };
   return {
-    title: `${kw.title} | Mandela Heritage`,
+    // Same title pattern as the site (src/lib/seo.ts categoryTitle).
+    title: `${c.name} in Nairobi, Kenya – Prices & Delivery | Mandela Heritage Furniture`,
     description: clip(`${kw.lead}. Made in our Nairobi workshop and delivered across Kenya, with fast delivery in Nairobi.`),
     image: c.image_url,
     type: 'website',
@@ -159,10 +161,13 @@ export default async function middleware(request: Request): Promise<Response | u
   const store = 'Mandela Heritage Furniture';
 
   try {
-    const [meta, page] = await Promise.all([
-      m[1] === 'product' ? productMeta(slug, store) : m[1] === 'projects' ? projectMeta(slug, store) : categoryMeta(slug, store, url.origin),
-      fetch(new URL('/index.html', url), { signal: AbortSignal.timeout(1500) }).then((r) => (r.ok ? r.text() : '')),
-    ]);
+    // Pages that existed at the last deploy have a static HTML file with their
+    // own head and text (scripts/prerender.mjs): pass those straight through.
+    // This request carries no bot user agent, so it is not intercepted here; it
+    // returns the static page, or the app shell for pieces added since.
+    const page = await fetch(new URL(url.pathname, url), { signal: AbortSignal.timeout(1500) }).then((r) => (r.ok ? r.text() : ''));
+    if (page.includes('data-prerendered')) return undefined;
+    const meta = await (m[1] === 'product' ? productMeta(slug, store) : m[1] === 'projects' ? projectMeta(slug, store) : categoryMeta(slug, store, url.origin));
     if (!meta || !page.includes('</head>')) return undefined;
 
     const html = page

@@ -32,7 +32,7 @@ import {
 import { formatKES } from '../lib/format';
 import { productMessage, whatsappLink } from '../lib/whatsapp';
 import { useCart } from '../state/cart';
-import { absUrl, productLd } from '../lib/seo';
+import { absUrl, productLd, productTitle } from '../lib/seo';
 import { useSite } from '../state/site';
 import { usePageWhatsAppMessage } from '../state/whatsapp';
 import NotFoundPage from './NotFoundPage';
@@ -157,8 +157,9 @@ function ProductView({ product }: { product: ProductDetail }) {
     <div>
       <div className="container-page py-8 sm:py-12">
         <Seo
-          // Matches how Kenyans search: "<product> price in Kenya". Price first in the description.
-          title={`${product.name} Price in Kenya`}
+          // "[Name] – KSh [price] | Mandela Heritage Furniture Nairobi". The description
+          // keeps the search wording "<product> price in Kenya", price first.
+          absoluteTitle={productTitle(product.name, range.min, product.hasVariants ? range.max : range.min)}
           description={`${product.name} price in Kenya: ${product.hasVariants && range.min !== range.max ? 'from ' : ''}${formatKES(range.min)}${
             category ? ` · ${category.name}` : ''
           }, delivered across Kenya. ${product.description ?? `Made in our Nairobi workshop by ${settings.storeName}.`}`}

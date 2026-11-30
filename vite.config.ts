@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import vercelConfig from './vercel.json';
-import { CATEGORY_KEYWORDS } from './src/lib/seoKeywords';
+import { CATEGORY_KEYWORDS, PAGE_KEYWORDS } from './src/lib/seoKeywords';
 
 // Node's process.env (this project does not install @types/node).
 declare const process: { env: Record<string, string | undefined> };
@@ -40,6 +40,8 @@ function seoCategoriesFile(): Plugin {
     generateBundle() {
       const data = Object.fromEntries(Object.entries(CATEGORY_KEYWORDS).map(([slug, k]) => [slug, { title: k.title, lead: k.lead }]));
       this.emitFile({ type: 'asset', fileName: 'seo-categories.json', source: JSON.stringify(data) });
+      // Main page titles and descriptions for the static pages (scripts/prerender.mjs).
+      this.emitFile({ type: 'asset', fileName: 'seo-pages.json', source: JSON.stringify(PAGE_KEYWORDS) });
     },
   };
 }
